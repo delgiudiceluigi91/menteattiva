@@ -1,6 +1,6 @@
 // Fa funzionare l'app anche senza connessione.
 // Quando c'è rete prende la versione più recente; senza rete usa la copia salvata.
-var CACHE = 'mia-app-v1';
+var CACHE = 'menteattiva-v1';
 var FILE = ['./', 'index.html', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', function (e) {

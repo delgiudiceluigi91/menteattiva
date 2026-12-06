@@ -1,11 +1,11 @@
 {
-  "name": "La mia app",
-  "short_name": "La mia app",
+  "name": "MenteAttiva",
+  "short_name": "MenteAttiva",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f6f9",
-  "theme_color": "#1f4e79",
+  "background_color": "#f4f6fb",
+  "theme_color": "#5563f0",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
   ]
