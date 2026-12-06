@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>La mia app</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="La mia app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#1f4e79">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    :root { --blu: #1f4e79; --sfondo: #f4f6f9; --testo: #1b1f24; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, system-ui, sans-serif;
+      background: var(--sfondo); color: var(--testo);
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+    }
+    header { padding: 24px 0 12px; }
+    h1 { margin: 0; font-size: 28px; color: var(--blu); }
+    .stato { font-size: 13px; color: #5b6470; margin-top: 4px; }
+    form { display: flex; gap: 8px; margin: 12px 0 20px; }
+    input {
+      flex: 1; font-size: 17px; padding: 12px 14px;
+      border: 1px solid #c9d1db; border-radius: 12px; background: #fff;
+    }
+    button {
+      font-size: 17px; padding: 12px 16px; border: 0; border-radius: 12px;
+      background: var(--blu); color: #fff; font-weight: 600;
+    }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #fff; padding: 14px; border-radius: 12px; margin-bottom: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: 17px; word-break: break-word;
+    }
+    li button { background: #e9edf2; color: #8a1c1c; padding: 8px 12px; font-size: 15px; }
+    .vuoto { color: #5b6470; text-align: center; padding: 32px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>La mia app</h1>
+    <div class="stato" id="stato"></div>
+  </header>
+
+  <form id="modulo">
+    <input id="testo" placeholder="Scrivi una nota…" autocomplete="off">
+    <button type="submit">Aggiungi</button>
+  </form>
+
+  <ul id="lista"></ul>
+  <p class="vuoto" id="vuoto">Nessuna nota. Scrivine una qui sopra.</p>
+
+  <script>
+    var CHIAVE = 'note-mia-app';
+
+    function leggi() {
+      try { return JSON.parse(localStorage.getItem(CHIAVE)) || []; }
+      catch (e) { return []; }
+    }
+    function salva(note) {
+      try { localStorage.setItem(CHIAVE, JSON.stringify(note)); } catch (e) {}
+    }
+    function mostra() {
+      var note = leggi();
+      var lista = document.getElementById('lista');
+      lista.innerHTML = '';
+      note.forEach(function (n, i) {
+        var li = document.createElement('li');
+        var span = document.createElement('span');
+        span.textContent = n;
+        var del = document.createElement('button');
+        del.textContent = 'Elimina';
+        del.onclick = function () { note.splice(i, 1); salva(note); mostra(); };
+        li.appendChild(span); li.appendChild(del);
+        lista.appendChild(li);
+      });
+      document.getElementById('vuoto').style.display = note.length ? 'none' : 'block';
+    }
+    document.getElementById('modulo').onsubmit = function (e) {
+      e.preventDefault();
+      var campo = document.getElementById('testo');
+      var t = campo.value.trim();
+      if (!t) return;
+      var note = leggi(); note.unshift(t); salva(note);
+      campo.value = ''; mostra();
+    };
+
+    function aggiornaStato() {
+      document.getElementById('stato').textContent =
+        navigator.onLine ? 'Online' : 'Offline – l’app funziona lo stesso';
+    }
+    window.addEventListener('online', aggiornaStato);
+    window.addEventListener('offline', aggiornaStato);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    aggiornaStato();
+    mostra();
+  </script>
+</body>
+</html>
